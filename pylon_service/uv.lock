@@ -487,7 +487,7 @@ requires-dist = [
     { name = "sqlalchemy", specifier = ">=2.0.49" },
     { name = "structlog", specifier = ">=25,<26" },
     { name = "tenacity" },
-    { name = "turbobt", specifier = ">=1.4.0" },
+    { name = "turbobt", specifier = ">=1.4.1" },
     { name = "uvicorn", specifier = ">=0.35.0" },
     { name = "web3", specifier = ">=7.16.0" },
 ]
@@ -2769,7 +2769,7 @@ wheels = [
 
 [[package]]
 name = "turbobt"
-version = "1.4.0"
+version = "1.4.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bittensor" },
@@ -2780,9 +2780,9 @@ dependencies = [
     { name = "websockets" },
     { name = "xxhash" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6c/f7/5976bd77594d175a7023666fbdf96887903a861be2c62bf453b67ed9299d/turbobt-1.4.0.tar.gz", hash = "sha256:debd5d9ab24253a7e5f305d8e59d96ff8d3f106bed51841bb441482efa71e73d", size = 145726, upload-time = "2026-11-24T11:36:56.116Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a2/f0/4a137bfea6ff16d1927bebdceaa96804e865d23298355026255286118ea0/turbobt-1.4.1.tar.gz", hash = "sha256:c6a7478026f89f82453c1685f168cbcaba461a589d389ef8a2d2f77ff2ef5713", size = 145941, upload-time = "2026-12-19T20:39:33.834Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a4/e9/4c74eeebcf721cbae33ded73ed40c28a2c9af70e574eab518de4eec88849/turbobt-1.4.0-py3-none-any.whl", hash = "sha256:bf1831292e45b52bc5f739efffe5fcd39971f83a55fb1a11070d76160256771a", size = 47170, upload-time = "2026-11-24T11:36:55.027Z" },
+    { url = "https://files.pythonhosted.org/packages/7e/f6/26cdf18ff0fd05b6dac08f97afa59151f274399d41186462956581e28f44/turbobt-1.4.1-py3-none-any.whl", hash = "sha256:7658b7475516799262a9c7efdd0939af4c452acce1f300f012a25edb104431c9", size = 47321, upload-time = "2026-12-19T20:39:32.055Z" },
 ]
 
 [[package]]
