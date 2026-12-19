@@ -1,3 +1,9 @@
+## service-v2.5.1 (2026-12-19)
+
+### Fix
+
+- bump turbobt to 1.4.1 (WebSocket limit 2 MiB)
+
 ## service-v2.5.0 (2026-11-24)
 
 ### Feat
