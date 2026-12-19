@@ -35,9 +35,13 @@ def pylon_service_image():
 
 
 @pytest_asyncio.fixture(scope="package")
-async def localchain(docker_network):
+async def localchain(docker_network, pylon_service_image):
     """
     Note: to use the manager inside the test, you need to set the test's event loop scope to session.
+
+    Depends on `pylon_service_image` so the image is built before the manager's turbobt client connects:
+    the build blocks the event loop, and the node drops a connection that leaves its pings unanswered
+    for about two minutes.
     """
     container = (
         LocalChainContainer(image=LocalChainImage.PREPARED_E2E)
