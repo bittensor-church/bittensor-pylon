@@ -1,3 +1,13 @@
+## service-v2.6.0 (2027-01-01)
+
+### Feat
+
+- read LastEpochBlock and tempo at a block
+
+### Fix
+
+- report an unwritten LastEpochBlock as unavailable
+
 ## service-v2.5.1 (2026-12-19)
 
 ### Fix
