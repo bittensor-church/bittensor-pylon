@@ -169,7 +169,7 @@ The service supports multi-subnet/multi-wallet operations through an identity sy
 - **GET `/api/_unstable/openaccess/subnet/{netuid}/block/{block_number}/epoch`**: Get the subnet's epoch state at specific block
 - **GET `/api/_unstable/identity/{identity_name}/subnet/{netuid}/block/latest/epoch`**: Identity version
 - **GET `/api/_unstable/identity/{identity_name}/subnet/{netuid}/block/{block_number}/epoch`**: Identity version
-- Returns `{"block": {...}, "netuid": 1, "tempo": 360, "last_epoch_block": 9848975}`, read from `SubtensorModule.Tempo` and `SubtensorModule.LastEpochBlock` at the block. An epoch has started at the block where `last_epoch_block` changes; it is 0 before the subnet's first epoch. A subnet that does not exist at the block returns 404. Pylon's own epoch arithmetic (weights, commit windows) does not use it.
+- Returns `{"block": {...}, "netuid": 1, "tempo": 360, "last_epoch_block": 9848975}`, read from `SubtensorModule.Tempo` and `SubtensorModule.LastEpochBlock` at the block. `last_epoch_block` is the block of the subnet's last epoch attempt, so the next automatic epoch is due at `last_epoch_block + tempo`; it also moves without an epoch running when the tempo is changed or a slot is skipped. A block from before the runtime that stores `LastEpochBlock` returns 501. A subnet that does not exist at the block returns 404. Pylon's own epoch arithmetic (weights, commit windows) does not use it.
 
 #### Weight Management (Identity Only)
 - **PUT `/api/v1/identity/{identity_name}/subnet/{netuid}/weights`**: Set weights for the subnet (triggers background ApplyWeights task)

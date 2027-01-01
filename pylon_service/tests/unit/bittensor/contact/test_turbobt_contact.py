@@ -314,39 +314,19 @@ def _epoch_state(
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(
-    "storage,expected_last_epoch_block",
-    [
-        pytest.param(
-            {
-                "SubtensorModule.NetworksAdded": True,
-                "SubtensorModule.Tempo": 360,
-                "SubtensorModule.LastEpochBlock": 990,
-            },
-            990,
-            id="epoch_has_run",
-        ),
-        pytest.param(
-            {"SubtensorModule.NetworksAdded": True, "SubtensorModule.Tempo": 360},
-            0,
-            id="no_epoch_yet",
-        ),
-    ],
-)
-async def test_subnet_epoch_reads_tempo_and_last_epoch_block(
-    open_contact, raw_client, storage, expected_last_epoch_block
-):
+async def test_subnet_epoch_reads_tempo_and_last_epoch_block(open_contact, raw_client):
     """
-    Test that the subnet epoch reads storage at the block hash and an unwritten LastEpochBlock reads as 0.
+    Test that the subnet epoch reads Tempo and LastEpochBlock at the block hash.
     """
-    state = _epoch_state(raw_client, storage)
+    state = _epoch_state(
+        raw_client,
+        {"SubtensorModule.NetworksAdded": True, "SubtensorModule.Tempo": 360, "SubtensorModule.LastEpochBlock": 990},
+    )
     block = Block(number=BlockNumber(1000), hash=BlockHash("0x03e8"))
 
     result = await open_contact.get_subnet_epoch(NetUid(1), block)
 
-    assert result == SubnetEpoch(
-        block=block, netuid=NetUid(1), tempo=Tempo(360), last_epoch_block=BlockNumber(expected_last_epoch_block)
-    )
+    assert result == SubnetEpoch(block=block, netuid=NetUid(1), tempo=Tempo(360), last_epoch_block=BlockNumber(990))
     assert state.getStorage.await_args_list == [
         call("SubtensorModule.NetworksAdded", 1, block_hash="0x03e8"),
         call("SubtensorModule.Tempo", 1, block_hash="0x03e8"),
@@ -377,6 +357,21 @@ async def test_subnet_epoch_on_runtime_without_last_epoch_block(open_contact, bi
     block = Block(number=BlockNumber(1000), hash=BlockHash("0x03e8"))
 
     with pytest.raises(RuntimeApiUnavailableException, match="LastEpochBlock storage is not available"):
+        await open_contact.get_subnet_epoch(NetUid(1), block)
+
+    assert bittensor_ctor.call_count == 1
+
+
+@pytest.mark.asyncio
+async def test_subnet_epoch_with_unwritten_last_epoch_block(open_contact, bittensor_ctor, raw_client):
+    """
+    Test that an unwritten LastEpochBlock, as at a block from before the runtime that stores it, raises
+    RuntimeApiUnavailableException without a reconnect.
+    """
+    _epoch_state(raw_client, {"SubtensorModule.NetworksAdded": True, "SubtensorModule.Tempo": 360})
+    block = Block(number=BlockNumber(1000), hash=BlockHash("0x03e8"))
+
+    with pytest.raises(RuntimeApiUnavailableException, match="LastEpochBlock is not stored for netuid=1 at block 1000"):
         await open_contact.get_subnet_epoch(NetUid(1), block)
 
     assert bittensor_ctor.call_count == 1

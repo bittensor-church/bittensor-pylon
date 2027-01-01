@@ -347,14 +347,15 @@ class AbstractAsyncOpenAccessApi(AbstractAsyncApi, ABC):
         """
         Retrieves the epoch state of a single subnet at the latest block.
 
-        An epoch has started at the block where `last_epoch_block` changes.
+        `last_epoch_block` is the block of the last epoch attempt; the next automatic epoch is due at
+        `last_epoch_block + tempo`. It also moves without an epoch running when the tempo is changed or a slot is skipped.
 
         Args:
             netuid: The unique identifier of the subnet.
 
         Returns:
-            GetEpochResponse: containing the block, the subnet's tempo and the block its last epoch ran at
-            (0 before its first epoch).
+            GetEpochResponse: containing the block, the subnet's tempo and the block of its last epoch
+            attempt.
 
         Raises:
             PylonNotFound: The subnet does not exist at the block.
@@ -365,15 +366,16 @@ class AbstractAsyncOpenAccessApi(AbstractAsyncApi, ABC):
         """
         Retrieves the epoch state of a single subnet at a given block.
 
-        An epoch has started at the block where `last_epoch_block` changes.
+        `last_epoch_block` is the block of the last epoch attempt; the next automatic epoch is due at
+        `last_epoch_block + tempo`. It also moves without an epoch running when the tempo is changed or a slot is skipped.
 
         Args:
             netuid: The unique identifier of the subnet.
             block_number: The blockchain block number to query the epoch state at.
 
         Returns:
-            GetEpochResponse: containing the block, the subnet's tempo and the block its last epoch ran at
-            (0 before its first epoch).
+            GetEpochResponse: containing the block, the subnet's tempo and the block of its last epoch
+            attempt.
 
         Raises:
             PylonNotFound: The block or the subnet does not exist.
@@ -855,11 +857,12 @@ class AbstractAsyncIdentityApi(AbstractAsyncApi, ABC):
         """
         Retrieves the epoch state of the identity's subnet at the latest block.
 
-        An epoch has started at the block where `last_epoch_block` changes.
+        `last_epoch_block` is the block of the last epoch attempt; the next automatic epoch is due at
+        `last_epoch_block + tempo`. It also moves without an epoch running when the tempo is changed or a slot is skipped.
 
         Returns:
-            GetEpochResponse: containing the block, the subnet's tempo and the block its last epoch ran at
-            (0 before its first epoch).
+            GetEpochResponse: containing the block, the subnet's tempo and the block of its last epoch
+            attempt.
         """
         return await self._send_identity_request(self._get_latest_epoch_request)
 
@@ -867,14 +870,15 @@ class AbstractAsyncIdentityApi(AbstractAsyncApi, ABC):
         """
         Retrieves the epoch state of the identity's subnet at a given block.
 
-        An epoch has started at the block where `last_epoch_block` changes.
+        `last_epoch_block` is the block of the last epoch attempt; the next automatic epoch is due at
+        `last_epoch_block + tempo`. It also moves without an epoch running when the tempo is changed or a slot is skipped.
 
         Args:
             block_number: The blockchain block number to query the epoch state at.
 
         Returns:
-            GetEpochResponse: containing the block, the subnet's tempo and the block its last epoch ran at
-            (0 before its first epoch).
+            GetEpochResponse: containing the block, the subnet's tempo and the block of its last epoch
+            attempt.
 
         Raises:
             PylonNotFound: The block does not exist.

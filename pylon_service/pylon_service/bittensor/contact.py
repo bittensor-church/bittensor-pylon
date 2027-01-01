@@ -609,12 +609,18 @@ class TurboBtContact(AbstractBittensorContact):
             last_epoch_block = await state.getStorage("SubtensorModule.LastEpochBlock", netuid, block_hash=block.hash)
             if tempo is None:
                 raise SubnetStateUnavailable(f"Tempo not stored for netuid={netuid} at block={block.number}")
-            # LastEpochBlock stays unwritten until the subnet's first epoch runs; its storage default is 0.
+            # Subnet registration and the dynamic-tempo migration write LastEpochBlock for every subnet, so an
+            # unwritten key means a block from before the runtime that introduced it. The metadata guard above does
+            # not catch that: turbobt loads metadata for the node's current runtime, not for the block's.
+            if last_epoch_block is None:
+                raise RuntimeApiUnavailableException(
+                    detail=f"SubtensorModule.LastEpochBlock is not stored for netuid={netuid} at block {block.number}."
+                )
             return SubnetEpoch(
                 block=block,
                 netuid=netuid,
                 tempo=Tempo(int(tempo)),
-                last_epoch_block=BlockNumber(int(last_epoch_block or 0)),
+                last_epoch_block=BlockNumber(int(last_epoch_block)),
             )
 
         return await self._protect_turbobt("get_subnet_epoch", read)
