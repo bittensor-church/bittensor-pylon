@@ -54,6 +54,8 @@ class Endpoint(BaseEndpoint):
     PRICES = (HTTPMethod.GET, "/block/{block_number:int}/prices", "prices")
     SUBNET_LATEST_PRICE = (HTTPMethod.GET, "/block/latest/price", "subnet_latest_price")
     SUBNET_PRICE = (HTTPMethod.GET, "/block/{block_number:int}/price", "subnet_price")
+    SUBNET_LATEST_EPOCH = (HTTPMethod.GET, "/block/latest/epoch", "subnet_latest_epoch")
+    SUBNET_EPOCH = (HTTPMethod.GET, "/block/{block_number:int}/epoch", "subnet_epoch")
     SUBNET_WEIGHTS = (HTTPMethod.PUT, "/weights", "subnet_weights")
     SUBNET_MECHANISM_WEIGHTS = (HTTPMethod.PUT, "/mechanism/{mechanism_id:int}/weights", "subnet_mechanism_weights")
     SUBNET_MECHANISM_WEIGHTS_STATUS = (

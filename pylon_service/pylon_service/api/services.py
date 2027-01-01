@@ -54,3 +54,7 @@ class HyperparamsNotFoundError(ServiceError):
 
 class MechanismNotFoundError(ServiceError):
     pass
+
+
+class SubnetNotFoundError(ServiceError):
+    pass

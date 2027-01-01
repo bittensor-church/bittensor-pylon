@@ -26,6 +26,7 @@ from pylon_client.artanis import (
     Rank,
     Stake,
     TaoStake,
+    Tempo,
     Timestamp,
     Token,
     TotalStake,
@@ -43,6 +44,7 @@ from pylon_client.artanis.unstable import (
     Extrinsic,
     ExtrinsicCall,
     ExtrinsicCallArg,
+    GetEpochResponse,
     GetEvmLogsResponse,
     GetPriceResponse,
     GetPricesResponse,
@@ -61,10 +63,12 @@ from tests.pact.constants import (
     EVM_TRANSACTION_HASH,
     EXTRINSIC_HASH,
     EXTRINSIC_INDEX,
+    LAST_EPOCH_BLOCK,
     NETUID,
     NETUID_2,
     PRICE_VALUE_RAO,
     PRICE_VALUE_RAO_2,
+    TEMPO,
 )
 
 
@@ -121,6 +125,15 @@ def build_price(netuid: int = NETUID) -> GetPriceResponse:
         block=build_block(),
         netuid=NetUid(netuid),
         price=SubnetPriceEntry(value=AlphaPriceRao(CurrencyRao[Token.TAO](PRICE_VALUE_RAO))),
+    )
+
+
+def build_epoch(netuid: int = NETUID) -> GetEpochResponse:
+    return GetEpochResponse(
+        block=build_block(),
+        netuid=NetUid(netuid),
+        tempo=Tempo(TEMPO),
+        last_epoch_block=BlockNumber(LAST_EPOCH_BLOCK),
     )
 
 

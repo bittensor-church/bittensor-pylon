@@ -14,6 +14,7 @@ from .responses import (
     GetCommitmentResponse,
     GetCommitmentsResponse,
     GetDrandLastStoredRoundResponse,
+    GetEpochResponse,
     GetEvmLogsResponse,
     GetExtrinsicResponse,
     GetIdentitiesResponse,
@@ -128,6 +129,24 @@ class GetPriceRequest(AuthenticatedPylonRequest[GetPriceResponse]):
     """
 
     response_cls = GetPriceResponse
+
+    block_number: BlockNumber
+
+
+class GetLatestEpochRequest(AuthenticatedPylonRequest[GetEpochResponse]):
+    """
+    Class used to fetch the epoch state (tempo and last epoch block) of a single subnet at the latest block.
+    """
+
+    response_cls = GetEpochResponse
+
+
+class GetEpochRequest(AuthenticatedPylonRequest[GetEpochResponse]):
+    """
+    Class used to fetch the epoch state (tempo and last epoch block) of a single subnet at a specific block.
+    """
+
+    response_cls = GetEpochResponse
 
     block_number: BlockNumber
 

@@ -2,19 +2,19 @@ import asyncio
 import contextlib
 import logging
 from typing import Any, cast
-from unittest.mock import AsyncMock, MagicMock, create_autospec, patch
+from unittest.mock import AsyncMock, MagicMock, call, create_autospec, patch
 
 import pytest
 import pytest_asyncio
-from pylon_commons.models import Block
-from pylon_commons.types import BittensorNetwork, BlockHash, BlockNumber, MechanismId, NetUid
+from pylon_commons.models import Block, SubnetEpoch
+from pylon_commons.types import BittensorNetwork, BlockHash, BlockNumber, MechanismId, NetUid, Tempo
 from turbobt import BlockReference as TurboBtBlockReference
 from turbobt.block import Block as TurboBtBlock
 from turbobt.client import Bittensor
 from websockets.exceptions import ConnectionClosedError, ConnectionClosedOK
 
 from pylon_service.bittensor.contact import MechanismMetrics, TurboBtContact
-from pylon_service.bittensor.exceptions import BittensorTransportError
+from pylon_service.bittensor.exceptions import BittensorTransportError, RuntimeApiUnavailableException
 
 
 @pytest.fixture
@@ -296,4 +296,87 @@ async def test_mechanism_metrics_on_runtime_without_mechanisms(
     result = await open_contact.get_mechanism_metrics(NetUid(1), MechanismId(mechanism_id), block)
 
     assert result == expected
+    assert bittensor_ctor.call_count == 1
+
+
+def _epoch_state(
+    raw_client, storage: dict[str, Any], storage_functions: frozenset[str] = frozenset({"LastEpochBlock"})
+):
+    """
+    Chain state serving the given storage values; keys missing from storage read as None, like turbobt.
+    """
+    state = MagicMock()
+    pallet = state.substrate._metadata.get_metadata_pallet.return_value
+    pallet.get_storage_function.side_effect = lambda name: MagicMock() if name in storage_functions else None
+    state.getStorage = AsyncMock(side_effect=lambda key, *params, block_hash=None: storage.get(key))
+    raw_client.subtensor = MagicMock(state=state)
+    return state
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "storage,expected_last_epoch_block",
+    [
+        pytest.param(
+            {
+                "SubtensorModule.NetworksAdded": True,
+                "SubtensorModule.Tempo": 360,
+                "SubtensorModule.LastEpochBlock": 990,
+            },
+            990,
+            id="epoch_has_run",
+        ),
+        pytest.param(
+            {"SubtensorModule.NetworksAdded": True, "SubtensorModule.Tempo": 360},
+            0,
+            id="no_epoch_yet",
+        ),
+    ],
+)
+async def test_subnet_epoch_reads_tempo_and_last_epoch_block(
+    open_contact, raw_client, storage, expected_last_epoch_block
+):
+    """
+    Test that the subnet epoch reads storage at the block hash and an unwritten LastEpochBlock reads as 0.
+    """
+    state = _epoch_state(raw_client, storage)
+    block = Block(number=BlockNumber(1000), hash=BlockHash("0x03e8"))
+
+    result = await open_contact.get_subnet_epoch(NetUid(1), block)
+
+    assert result == SubnetEpoch(
+        block=block, netuid=NetUid(1), tempo=Tempo(360), last_epoch_block=BlockNumber(expected_last_epoch_block)
+    )
+    assert state.getStorage.await_args_list == [
+        call("SubtensorModule.NetworksAdded", 1, block_hash="0x03e8"),
+        call("SubtensorModule.Tempo", 1, block_hash="0x03e8"),
+        call("SubtensorModule.LastEpochBlock", 1, block_hash="0x03e8"),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_subnet_epoch_of_missing_subnet_is_none(open_contact, raw_client):
+    """
+    Test that a subnet that is not in NetworksAdded reads as None without reading its epoch storage.
+    """
+    state = _epoch_state(raw_client, {})
+    block = Block(number=BlockNumber(1000), hash=BlockHash("0x03e8"))
+
+    result = await open_contact.get_subnet_epoch(NetUid(77), block)
+
+    assert result is None
+    assert state.getStorage.await_args_list == [call("SubtensorModule.NetworksAdded", 77, block_hash="0x03e8")]
+
+
+@pytest.mark.asyncio
+async def test_subnet_epoch_on_runtime_without_last_epoch_block(open_contact, bittensor_ctor, raw_client):
+    """
+    Test that a runtime without LastEpochBlock storage raises RuntimeApiUnavailableException without a reconnect.
+    """
+    _epoch_state(raw_client, {"SubtensorModule.NetworksAdded": True}, storage_functions=frozenset())
+    block = Block(number=BlockNumber(1000), hash=BlockHash("0x03e8"))
+
+    with pytest.raises(RuntimeApiUnavailableException, match="LastEpochBlock storage is not available"):
+        await open_contact.get_subnet_epoch(NetUid(1), block)
+
     assert bittensor_ctor.call_count == 1

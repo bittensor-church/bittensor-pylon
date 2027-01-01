@@ -11,6 +11,7 @@ from pylon_commons._unstable.responses import (
     GetCommitmentResponse,
     GetCommitmentsResponse,
     GetDrandLastStoredRoundResponse,
+    GetEpochResponse,
     GetEvmLogsResponse,
     GetExtrinsicResponse,
     GetIdentitiesResponse,
@@ -33,6 +34,7 @@ from pylon_service.api._unstable.services import (
     CertificateService,
     CommitmentService,
     DrandService,
+    EpochService,
     EvmAssociationService,
     EvmService,
     NeuronService,
@@ -116,6 +118,18 @@ class Handlers:
     ) -> GetPriceResponse:
         price = await unstable_price_service.get_price(netuid, block_number)
         return GetPriceResponse.model_validate(price, from_attributes=True)
+
+    @handler(Endpoint.SUBNET_LATEST_EPOCH)
+    async def get_latest_epoch_endpoint(self, unstable_epoch_service: EpochService, netuid: NetUid) -> GetEpochResponse:
+        epoch = await unstable_epoch_service.get_latest_epoch(netuid)
+        return GetEpochResponse.model_validate(epoch, from_attributes=True)
+
+    @handler(Endpoint.SUBNET_EPOCH)
+    async def get_epoch_endpoint(
+        self, unstable_epoch_service: EpochService, netuid: NetUid, block_number: BlockNumber
+    ) -> GetEpochResponse:
+        epoch = await unstable_epoch_service.get_epoch(netuid, block_number)
+        return GetEpochResponse.model_validate(epoch, from_attributes=True)
 
     @handler(Endpoint.NEURONS)
     async def get_neurons(
@@ -327,6 +341,8 @@ class OpenAccessSubnetController(OpenAccessBaseController):
     get_revealed_commitments_endpoint = Handlers.get_revealed_commitments_endpoint
     get_latest_price_endpoint = Handlers.get_latest_price_endpoint
     get_price_endpoint = Handlers.get_price_endpoint
+    get_latest_epoch_endpoint = Handlers.get_latest_epoch_endpoint
+    get_epoch_endpoint = Handlers.get_epoch_endpoint
     get_latest_evm_associations_endpoint = Handlers.get_latest_evm_associations_endpoint
 
 
@@ -357,6 +373,8 @@ class IdentityController(Controller):
     generate_certificate_keypair_endpoint = Handlers.generate_certificate_keypair_endpoint
     get_latest_price_endpoint = Handlers.get_latest_price_endpoint
     get_price_endpoint = Handlers.get_price_endpoint
+    get_latest_epoch_endpoint = Handlers.get_latest_epoch_endpoint
+    get_epoch_endpoint = Handlers.get_epoch_endpoint
     get_latest_evm_associations_endpoint = Handlers.get_latest_evm_associations_endpoint
 
 

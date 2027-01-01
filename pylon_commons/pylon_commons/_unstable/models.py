@@ -21,6 +21,7 @@ from ..models import (
     RevealedCommitment,
     Stakes,
     SubnetCommitments,
+    SubnetEpoch,
     SubnetEvmAssociations,
     SubnetHyperparams,
     SubnetNeurons,

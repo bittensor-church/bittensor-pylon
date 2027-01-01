@@ -33,6 +33,7 @@ from pylon_service.bittensor.models import (
     NeuronCertificateKeypair,
     RawEvmKeyAssociationInfo,
     SubnetCommitments,
+    SubnetEpoch,
     SubnetHyperparams,
     SubnetNeurons,
     SubnetPrice,
@@ -232,6 +233,9 @@ class MockBittensorContact(AbstractBittensorContact):
 
     async def get_alpha_price(self, netuid: NetUid, block: Block) -> SubnetPrice:
         return await self._execute_behavior("get_alpha_price", netuid, block)
+
+    async def get_subnet_epoch(self, netuid: NetUid, block: Block) -> SubnetEpoch | None:
+        return await self._execute_behavior("get_subnet_epoch", netuid, block)
 
     async def get_commitment(
         self, netuid: NetUid, block: Block, hotkey: Hotkey | None = None

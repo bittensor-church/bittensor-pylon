@@ -12,10 +12,12 @@ from pylon_client._internal.pylon_commons._unstable.requests import (
     GetCommitmentRequest,
     GetCommitmentsRequest,
     GetDrandLastStoredRoundRequest,
+    GetEpochRequest,
     GetEvmLogsRequest,
     GetExtrinsicRequest,
     GetIdentitiesRequest,
     GetLatestBlockInfoRequest,
+    GetLatestEpochRequest,
     GetLatestEvmAssociationsRequest,
     GetLatestNeuronsRequest,
     GetLatestPriceRequest,
@@ -256,6 +258,20 @@ class HttpTranslator(AbstractRequestTranslator[Request, HttpCommunicatorT]):
         headers = self._get_auth_headers(request, communicator)
         return communicator.raw_client.build_request(
             method=self._endpoint_cls.SUBNET_PRICE.method, url=url, headers=headers
+        )
+
+    def _translate_get_latest_epoch(self, request: GetLatestEpochRequest, communicator: HttpCommunicatorT) -> Request:
+        url = self._build_url(self._endpoint_cls.SUBNET_LATEST_EPOCH, request)
+        headers = self._get_auth_headers(request, communicator)
+        return communicator.raw_client.build_request(
+            method=self._endpoint_cls.SUBNET_LATEST_EPOCH.method, url=url, headers=headers
+        )
+
+    def _translate_get_epoch(self, request: GetEpochRequest, communicator: HttpCommunicatorT) -> Request:
+        url = self._build_url(self._endpoint_cls.SUBNET_EPOCH, request)
+        headers = self._get_auth_headers(request, communicator)
+        return communicator.raw_client.build_request(
+            method=self._endpoint_cls.SUBNET_EPOCH.method, url=url, headers=headers
         )
 
     def _translate_get_extrinsic(self, request: GetExtrinsicRequest, communicator: HttpCommunicatorT) -> Request:

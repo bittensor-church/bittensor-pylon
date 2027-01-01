@@ -12,11 +12,13 @@ from tests.pact.constants import (
     EVM_TRANSACTION_HASH,
     EXTRINSIC_HASH,
     EXTRINSIC_INDEX,
+    LAST_EPOCH_BLOCK,
     NETUID,
     NETUID_2,
     PRICE_VALUE_RAO,
     PRICE_VALUE_RAO_2,
     PUBLIC_KEY,
+    TEMPO,
 )
 
 
@@ -253,6 +255,15 @@ def price_response_matcher() -> dict:
         "block": block_matcher(),
         "netuid": match.int(NETUID),
         "price": {"value": match.int(PRICE_VALUE_RAO)},
+    }
+
+
+def epoch_response_matcher() -> dict:
+    return {
+        "block": block_matcher(),
+        "netuid": match.int(NETUID),
+        "tempo": match.int(TEMPO),
+        "last_epoch_block": match.int(LAST_EPOCH_BLOCK),
     }
 
 

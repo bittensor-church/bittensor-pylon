@@ -11,6 +11,7 @@ from .models import (
     Extrinsic,
     RevealedCommitment,
     SubnetCommitments,
+    SubnetEpoch,
     SubnetNeurons,
     SubnetPrice,
     SubnetPrices,
@@ -177,6 +178,14 @@ class GetPricesResponse(PylonResponse, SubnetPrices):
 class GetPriceResponse(PylonResponse, SubnetPrice):
     """
     Response class that is returned for the GetPriceRequest (single subnet).
+    """
+
+    pass
+
+
+class GetEpochResponse(PylonResponse, SubnetEpoch):
+    """
+    Response class that is returned for the GetEpochRequest and GetLatestEpochRequest.
     """
 
     pass
