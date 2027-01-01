@@ -12,9 +12,11 @@ from pylon_client._internal.pylon_commons._unstable.requests import (
     GetCommitmentRequest,
     GetCommitmentsRequest,
     GetDrandLastStoredRoundRequest,
+    GetEpochRequest,
     GetEvmLogsRequest,
     GetExtrinsicRequest,
     GetLatestBlockInfoRequest,
+    GetLatestEpochRequest,
     GetLatestEvmAssociationsRequest,
     GetLatestNeuronsRequest,
     GetLatestPriceRequest,
@@ -40,6 +42,7 @@ from pylon_client._internal.pylon_commons._unstable.responses import (
     GetCommitmentResponse,
     GetCommitmentsResponse,
     GetDrandLastStoredRoundResponse,
+    GetEpochResponse,
     GetEvmLogsResponse,
     GetExtrinsicResponse,
     GetLatestBlockInfoResponse,
@@ -340,6 +343,43 @@ class AbstractAsyncOpenAccessApi(AbstractAsyncApi, ABC):
         """
         return await self._send_request(await self._get_price_request(netuid, block_number))
 
+    async def get_latest_epoch(self, netuid: NetUid) -> GetEpochResponse:
+        """
+        Retrieves the epoch state of a single subnet at the latest block.
+
+        An epoch has started at the block where `last_epoch_block` changes.
+
+        Args:
+            netuid: The unique identifier of the subnet.
+
+        Returns:
+            GetEpochResponse: containing the block, the subnet's tempo and the block its last epoch ran at
+            (0 before its first epoch).
+
+        Raises:
+            PylonNotFound: The subnet does not exist at the block.
+        """
+        return await self._send_request(await self._get_latest_epoch_request(netuid))
+
+    async def get_epoch(self, netuid: NetUid, block_number: BlockNumber) -> GetEpochResponse:
+        """
+        Retrieves the epoch state of a single subnet at a given block.
+
+        An epoch has started at the block where `last_epoch_block` changes.
+
+        Args:
+            netuid: The unique identifier of the subnet.
+            block_number: The blockchain block number to query the epoch state at.
+
+        Returns:
+            GetEpochResponse: containing the block, the subnet's tempo and the block its last epoch ran at
+            (0 before its first epoch).
+
+        Raises:
+            PylonNotFound: The block or the subnet does not exist.
+        """
+        return await self._send_request(await self._get_epoch_request(netuid, block_number))
+
     async def get_extrinsic(self, block_number: BlockNumber, extrinsic_index: ExtrinsicIndex) -> GetExtrinsicResponse:
         """
         Retrieves a decoded extrinsic from a specific block.
@@ -445,6 +485,12 @@ class AbstractAsyncOpenAccessApi(AbstractAsyncApi, ABC):
 
     @abstractmethod
     async def _get_price_request(self, netuid: NetUid, block_number: BlockNumber) -> GetPriceRequest: ...
+
+    @abstractmethod
+    async def _get_latest_epoch_request(self, netuid: NetUid) -> GetLatestEpochRequest: ...
+
+    @abstractmethod
+    async def _get_epoch_request(self, netuid: NetUid, block_number: BlockNumber) -> GetEpochRequest: ...
 
     @abstractmethod
     async def _get_extrinsic_request(
@@ -805,6 +851,36 @@ class AbstractAsyncIdentityApi(AbstractAsyncApi, ABC):
         """
         return await self._send_identity_request(partial(self._get_price_request, block_number))
 
+    async def get_latest_epoch(self) -> GetEpochResponse:
+        """
+        Retrieves the epoch state of the identity's subnet at the latest block.
+
+        An epoch has started at the block where `last_epoch_block` changes.
+
+        Returns:
+            GetEpochResponse: containing the block, the subnet's tempo and the block its last epoch ran at
+            (0 before its first epoch).
+        """
+        return await self._send_identity_request(self._get_latest_epoch_request)
+
+    async def get_epoch(self, block_number: BlockNumber) -> GetEpochResponse:
+        """
+        Retrieves the epoch state of the identity's subnet at a given block.
+
+        An epoch has started at the block where `last_epoch_block` changes.
+
+        Args:
+            block_number: The blockchain block number to query the epoch state at.
+
+        Returns:
+            GetEpochResponse: containing the block, the subnet's tempo and the block its last epoch ran at
+            (0 before its first epoch).
+
+        Raises:
+            PylonNotFound: The block does not exist.
+        """
+        return await self._send_identity_request(partial(self._get_epoch_request, block_number))
+
     async def get_extrinsic(self, block_number: BlockNumber, extrinsic_index: ExtrinsicIndex) -> GetExtrinsicResponse:
         """
         Retrieves a decoded extrinsic from a specific block.
@@ -913,6 +989,12 @@ class AbstractAsyncIdentityApi(AbstractAsyncApi, ABC):
 
     @abstractmethod
     async def _get_price_request(self, block_number: BlockNumber) -> GetPriceRequest: ...
+
+    @abstractmethod
+    async def _get_latest_epoch_request(self) -> GetLatestEpochRequest: ...
+
+    @abstractmethod
+    async def _get_epoch_request(self, block_number: BlockNumber) -> GetEpochRequest: ...
 
     @abstractmethod
     async def _get_extrinsic_request(

@@ -39,6 +39,7 @@ from pylon_commons.types import (
     RevealedCommitmentData,
     RevealRound,
     Stake,
+    Tempo,
     Timestamp,
     Trust,
     ValidatorPermit,
@@ -56,7 +57,11 @@ from turbobt.substrate.pallets.chain import Extrinsic as TurboBtExtrinsic
 from turbobt.substrate.pallets.chain import SignedBlock
 from websockets.exceptions import ConnectionClosed
 
-from pylon_service.bittensor.exceptions import BittensorTransportError, SubnetStateUnavailable
+from pylon_service.bittensor.exceptions import (
+    BittensorTransportError,
+    RuntimeApiUnavailableException,
+    SubnetStateUnavailable,
+)
 from pylon_service.bittensor.models import (
     AxonInfo,
     AxonProtocol,
@@ -71,6 +76,7 @@ from pylon_service.bittensor.models import (
     RawEvmKeyAssociationInfo,
     Stakes,
     SubnetCommitments,
+    SubnetEpoch,
     SubnetHyperparams,
     SubnetNeurons,
     SubnetPrice,
@@ -137,6 +143,7 @@ class BittensorPort(Protocol):
     ) -> MechanismMetrics | None: ...
     async def get_alpha_prices(self, block: Block) -> SubnetPrices: ...
     async def get_alpha_price(self, netuid: NetUid, block: Block) -> SubnetPrice: ...
+    async def get_subnet_epoch(self, netuid: NetUid, block: Block) -> SubnetEpoch | None: ...
     async def get_commitment(
         self, netuid: NetUid, block: Block, hotkey: Hotkey | None = None
     ) -> CommitmentVariant | None: ...
@@ -252,6 +259,12 @@ class AbstractBittensorContact(BittensorPort, ABC):
     async def get_alpha_price(self, netuid: NetUid, block: Block) -> SubnetPrice:
         """
         Fetches the alpha price (in rao) for a single subnet at the given block.
+        """
+
+    @abstractmethod
+    async def get_subnet_epoch(self, netuid: NetUid, block: Block) -> SubnetEpoch | None:
+        """
+        Reads the subnet's Tempo and LastEpochBlock storage at the given block; None if the subnet does not exist.
         """
 
     @abstractmethod
@@ -573,6 +586,38 @@ class TurboBtContact(AbstractBittensorContact):
         return SubnetPrice(
             block=block, netuid=netuid, price=SubnetPriceEntry(value=AlphaPriceRao(CurrencyRao[Token.TAO](result)))
         )
+
+    @track_operation(
+        bittensor_operation_duration,
+        labels={"uri": Attr("uri"), "netuid": Param("netuid"), "hotkey": Attr("hotkey")},
+    )
+    async def get_subnet_epoch(self, netuid: NetUid, block: Block) -> SubnetEpoch | None:
+        async def read(client: Bittensor) -> SubnetEpoch | None:
+            state = client.subtensor.state
+            # turbobt's getStorage returns None for a key that was never written instead of the storage default, so
+            # a subnet that does not exist reads NetworksAdded as None.
+            if not await state.getStorage("SubtensorModule.NetworksAdded", netuid, block_hash=block.hash):
+                return None
+            # A runtime without LastEpochBlock would make turbobt's getStorage fail with an AttributeError.
+            metadata = state.substrate._metadata
+            assert metadata is not None, "Runtime metadata should be loaded"
+            if metadata.get_metadata_pallet("SubtensorModule").get_storage_function("LastEpochBlock") is None:
+                raise RuntimeApiUnavailableException(
+                    detail=f"SubtensorModule.LastEpochBlock storage is not available in the runtime of {self.uri}."
+                )
+            tempo = await state.getStorage("SubtensorModule.Tempo", netuid, block_hash=block.hash)
+            last_epoch_block = await state.getStorage("SubtensorModule.LastEpochBlock", netuid, block_hash=block.hash)
+            if tempo is None:
+                raise SubnetStateUnavailable(f"Tempo not stored for netuid={netuid} at block={block.number}")
+            # LastEpochBlock stays unwritten until the subnet's first epoch runs; its storage default is 0.
+            return SubnetEpoch(
+                block=block,
+                netuid=netuid,
+                tempo=Tempo(int(tempo)),
+                last_epoch_block=BlockNumber(int(last_epoch_block or 0)),
+            )
+
+        return await self._protect_turbobt("get_subnet_epoch", read)
 
     @staticmethod
     async def _translate_hyperparams(params: TurboBtSubnetHyperparams) -> SubnetHyperparams:

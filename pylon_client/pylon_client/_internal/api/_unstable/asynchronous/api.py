@@ -10,10 +10,12 @@ from pylon_client._internal.pylon_commons._unstable.requests import (
     GetCommitmentRequest,
     GetCommitmentsRequest,
     GetDrandLastStoredRoundRequest,
+    GetEpochRequest,
     GetEvmLogsRequest,
     GetExtrinsicRequest,
     GetIdentitiesRequest,
     GetLatestBlockInfoRequest,
+    GetLatestEpochRequest,
     GetLatestEvmAssociationsRequest,
     GetLatestNeuronsRequest,
     GetLatestPriceRequest,
@@ -100,6 +102,12 @@ class AsyncOpenAccessApi(AbstractAsyncOpenAccessApi):
 
     async def _get_price_request(self, netuid: NetUid, block_number: BlockNumber) -> GetPriceRequest:
         return GetPriceRequest(netuid=netuid, block_number=block_number)
+
+    async def _get_latest_epoch_request(self, netuid: NetUid) -> GetLatestEpochRequest:
+        return GetLatestEpochRequest(netuid=netuid)
+
+    async def _get_epoch_request(self, netuid: NetUid, block_number: BlockNumber) -> GetEpochRequest:
+        return GetEpochRequest(netuid=netuid, block_number=block_number)
 
     async def _get_extrinsic_request(
         self, block_number: BlockNumber, extrinsic_index: ExtrinsicIndex
@@ -266,6 +274,12 @@ class AsyncIdentityApi(AbstractAsyncIdentityApi):
 
     async def _get_price_request(self, block_number: BlockNumber) -> GetPriceRequest:
         return GetPriceRequest(netuid=self.netuid, identity_name=self.identity_name, block_number=block_number)
+
+    async def _get_latest_epoch_request(self) -> GetLatestEpochRequest:
+        return GetLatestEpochRequest(netuid=self.netuid, identity_name=self.identity_name)
+
+    async def _get_epoch_request(self, block_number: BlockNumber) -> GetEpochRequest:
+        return GetEpochRequest(netuid=self.netuid, identity_name=self.identity_name, block_number=block_number)
 
     async def _get_extrinsic_request(
         self, block_number: BlockNumber, extrinsic_index: ExtrinsicIndex

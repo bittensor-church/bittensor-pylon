@@ -161,6 +161,10 @@ By default it connects to the public Bittensor EVM nodes.
 
 The at-block and latest neuron endpoints (`/block/{block_number}/neurons` and `/block/latest/neurons`, open access and identity) accept an optional `mechanism_id` query parameter, default `0`. For a non-zero mechanism, each neuron's `incentive` and `last_update` come from that mechanism's storage; all other fields are subnet-wide and unchanged. The response includes the `mechanism_id` it answers for. A mechanism the subnet does not have returns 404. Recent (cached) neurons and validators are always mechanism 0.
 
+### Subnet Epoch
+
+The unstable API exposes a subnet's epoch state at `/api/_unstable/openaccess/subnet/{netuid}/block/latest/epoch` and `/api/_unstable/openaccess/subnet/{netuid}/block/{block_number}/epoch`, and the same paths under `/api/_unstable/identity/{identity_name}/subnet/{netuid}`. The response carries the block, the `netuid`, the subnet's `tempo` and `last_epoch_block`, read from `SubtensorModule.Tempo` and `SubtensorModule.LastEpochBlock` at that block. An epoch has started at the block where `last_epoch_block` changes; it is 0 before the subnet's first epoch. Blocks past `PYLON_BITTENSOR_ARCHIVE_BLOCKS_CUTOFF` are read from the archive node, like other block reads. A subnet that does not exist at the block returns 404. Pylon's own epoch arithmetic for weights and commit windows is unchanged and does not use these values.
+
 ### Recent Objects Caching
 
 Pylon can cache neuron data for fast retrieval via the `/block/recent/neurons` endpoint.

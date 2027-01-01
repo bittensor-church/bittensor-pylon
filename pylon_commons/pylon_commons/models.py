@@ -159,6 +159,17 @@ class SubnetPrice(BittensorModel):
     price: SubnetPriceEntry
 
 
+class SubnetEpoch(BittensorModel):
+    """
+    Epoch state of a subnet at a block; a new epoch has started at the block where last_epoch_block changes.
+    """
+
+    block: Block
+    netuid: NetUid
+    tempo: Tempo
+    last_epoch_block: BlockNumber
+
+
 class SubnetHyperparams(BittensorModel):
     tempo: Tempo | None = None
     max_weights_limit: MaxWeightsLimit | None = None

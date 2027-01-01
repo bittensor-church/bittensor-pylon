@@ -3,7 +3,7 @@ import ipaddress
 import pytest
 from bittensor.wallet import Wallet
 from pylon_commons.currency import Currency, Token
-from pylon_commons.models import AxonInfo, AxonProtocol, Block, Neuron, Stakes
+from pylon_commons.models import AxonInfo, AxonProtocol, Block, Neuron, Stakes, SubnetEpoch
 from pylon_commons.types import (
     AlphaStake,
     ArchiveBlocksCutoff,
@@ -23,6 +23,7 @@ from pylon_commons.types import (
     Rank,
     Stake,
     TaoStake,
+    Tempo,
     Timestamp,
     TotalStake,
     Trust,
@@ -195,3 +196,24 @@ async def test_contact_router_genuine_unknown_block_on_stale_block_raises_archiv
         ):
             with pytest.raises(ArchiveFallbackException, match="unavailable on the archive node"):
                 await contact_router.get_alpha_prices(stale_block)
+
+
+@pytest.mark.asyncio
+async def test_contact_router_subnet_epoch_of_stale_block_reads_archive(contact_router, main_contact, archive_contact):
+    """
+    Test that the subnet epoch of a block past the archive cutoff is read from the archive node.
+    """
+    stale_block = Block(number=BlockNumber(100), hash=BlockHash("0xstale"))
+    latest_block = Block(number=BlockNumber(500), hash=BlockHash("0xlatest"))
+    epoch = SubnetEpoch(block=stale_block, netuid=NetUid(1), tempo=Tempo(360), last_epoch_block=BlockNumber(90))
+
+    async with contact_router:
+        async with (
+            main_contact.mock_behavior(get_latest_block=[latest_block]),
+            archive_contact.mock_behavior(get_subnet_epoch=[epoch]),
+        ):
+            result = await contact_router.get_subnet_epoch(NetUid(1), stale_block)
+
+    assert result == epoch
+    assert main_contact.calls["get_subnet_epoch"] == []
+    assert archive_contact.calls["get_subnet_epoch"] == [(NetUid(1), stale_block)]

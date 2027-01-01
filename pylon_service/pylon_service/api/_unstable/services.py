@@ -7,6 +7,7 @@ from pylon_commons.models import (
     Extrinsic,
     RevealedCommitment,
     SubnetCommitments,
+    SubnetEpoch,
     SubnetEvmAssociations,
     SubnetNeurons,
     SubnetPrice,
@@ -41,6 +42,7 @@ from pylon_service.api.services import (
     MechanismNotFoundError,
     RecentObjectMissingError,
     RecentObjectStaleError,
+    SubnetNotFoundError,
 )
 from pylon_service.bittensor.contact import BittensorPort
 from pylon_service.bittensor.models import (
@@ -94,6 +96,30 @@ class PriceService(BaseService):
         if block is None:
             raise BlockNotFoundError(f"Block {block_number} not found.")
         return await self.contact_router.get_alpha_price(netuid, block)
+
+
+class EpochService(BaseService):
+    async def get_latest_epoch(self, netuid: NetUid) -> SubnetEpoch:
+        block = await self.contact_router.get_latest_block()
+        return await self._epoch_at(netuid, block)
+
+    async def get_epoch(self, netuid: NetUid, block_number: BlockNumber) -> SubnetEpoch:
+        block = await self.contact_router.get_block(block_number)
+        if block is None:
+            raise BlockNotFoundError(f"Block {block_number} not found.")
+        return await self._epoch_at(netuid, block)
+
+    async def _epoch_at(self, netuid: NetUid, block: Block) -> SubnetEpoch:
+        """
+        Read the subnet's tempo and last epoch block at the block.
+
+        Raises:
+            SubnetNotFoundError: The subnet does not exist at the block.
+        """
+        epoch = await self.contact_router.get_subnet_epoch(netuid, block)
+        if epoch is None:
+            raise SubnetNotFoundError(f"Subnet {netuid} not found at block {block.number}.")
+        return epoch
 
 
 class NeuronService(BaseService):

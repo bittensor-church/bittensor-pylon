@@ -17,6 +17,7 @@ from pylon_service.api.services import (
     MechanismNotFoundError,
     RecentObjectMissingError,
     RecentObjectStaleError,
+    SubnetNotFoundError,
 )
 from pylon_service.bittensor.exceptions import BittensorTransportError, RuntimeApiUnavailableException
 from pylon_service.evm.exceptions import EvmInvalidAbiError, EvmInvalidAddressError, EvmRpcError
@@ -32,6 +33,7 @@ def _response_for_exception(exc: Exception) -> Response | None:
             CertificateNotFoundError,
             CommitmentNotFoundError,
             MechanismNotFoundError,
+            SubnetNotFoundError,
         ),
     ):
         return Response(status_code=404, content={"status_code": 404, "detail": str(exc)})

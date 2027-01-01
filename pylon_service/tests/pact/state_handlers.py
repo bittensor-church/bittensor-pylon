@@ -14,6 +14,7 @@ from pylon_commons.models import (
     NeuronCertificate,
     RevealedCommitment,
     SubnetCommitments,
+    SubnetEpoch,
     SubnetHyperparams,
     SubnetNeurons,
     SubnetPrice,
@@ -524,6 +525,36 @@ class PriceExistsAtBlockHandler(StateHandler):
         self._set_default_latest_block(client, block)
         client.add_behavior("get_block", block)
         client.add_behavior("get_alpha_price", price)
+
+
+def _build_subnet_epoch(block, parameters: dict[str, Any]) -> SubnetEpoch:
+    return SubnetEpoch(
+        block=block,
+        netuid=NetUid(parameters.get("netuid", 1)),
+        tempo=Tempo(360),
+        last_epoch_block=BlockNumber(block.number),
+    )
+
+
+class EpochExistsHandler(StateHandler):
+    name = "epoch exists"
+
+    def setup(self, parameters: dict[str, Any]) -> None:
+        block = BlockFactory.build()
+        client = self._get_client(parameters)
+        self._set_default_latest_block(client, block)
+        client.add_behavior("get_subnet_epoch", _build_subnet_epoch(block, parameters))
+
+
+class EpochExistsAtBlockHandler(StateHandler):
+    name = "epoch exists at block"
+
+    def setup(self, parameters: dict[str, Any]) -> None:
+        block = BlockFactory.build(number=parameters["block_number"])
+        client = self._get_client(parameters)
+        self._set_default_latest_block(client, block)
+        client.add_behavior("get_block", block)
+        client.add_behavior("get_subnet_epoch", _build_subnet_epoch(block, parameters))
 
 
 class EvmContractLogsExistHandler(StateHandler):

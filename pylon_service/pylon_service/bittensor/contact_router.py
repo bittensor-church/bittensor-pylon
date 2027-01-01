@@ -35,6 +35,7 @@ from pylon_service.bittensor.models import (
     NeuronCertificateKeypair,
     RawEvmKeyAssociationInfo,
     SubnetCommitments,
+    SubnetEpoch,
     SubnetHyperparams,
     SubnetNeurons,
     SubnetPrice,
@@ -284,6 +285,14 @@ class BittensorContactRouter:
             "get_alpha_price",
             main_call=lambda: self._main_contact.get_alpha_price(netuid, block),
             archive_call=lambda: self._archive_contact.get_alpha_price(netuid, block),
+            block=block,
+        )
+
+    async def get_subnet_epoch(self, netuid: NetUid, block: Block) -> SubnetEpoch | None:
+        return await self._delegate(
+            "get_subnet_epoch",
+            main_call=lambda: self._main_contact.get_subnet_epoch(netuid, block),
+            archive_call=lambda: self._archive_contact.get_subnet_epoch(netuid, block),
             block=block,
         )
 

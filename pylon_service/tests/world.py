@@ -12,6 +12,7 @@ from pylon_commons.models import (
     RevealedCommitment,
     Stakes,
     SubnetCommitments,
+    SubnetEpoch,
     SubnetHyperparams,
     SubnetNeurons,
     SubnetPrice,
@@ -182,6 +183,15 @@ class SharedWorld:
                     block=block,
                     netuid=netuid,
                     price=SubnetPriceEntry(value=AlphaPriceRao(CurrencyRao[Token.TAO](1_000_000))),
+                ),
+            )
+            contact.set_default(
+                "get_subnet_epoch",
+                lambda netuid, block: SubnetEpoch(
+                    block=block,
+                    netuid=netuid,
+                    tempo=Tempo(360),
+                    last_epoch_block=BlockNumber(block.number),
                 ),
             )
             contact.set_default(

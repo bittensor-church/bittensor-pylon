@@ -433,6 +433,14 @@ for which the client is configured.
 
 `get_neurons` and `get_latest_neurons` accept a keyword-only `mechanism_id` (default 0). For a non-zero mechanism, each neuron's `incentive` and `last_update` are that mechanism's values; other fields are subnet-wide. The client sends the parameter only when it is non-zero, so default requests are unchanged. A non-zero mechanism requires a Pylon service release that supports per-mechanism neuron reads; an older service ignores the parameter, and the client then raises `PylonMechanismMismatch` instead of returning mechanism 0 values. A configured `neurons_file` serves only mechanism 0; other mechanisms are always read from the service.
 
+### Subnet Epoch (unstable API)
+
+`client.unstable.open_access.get_latest_epoch(netuid)` and `get_epoch(netuid, block_number)`, and
+`client.unstable.identity.get_latest_epoch()` and `get_epoch(block_number)`, return a `GetEpochResponse` with the
+`block`, the `netuid`, the subnet's `tempo` and `last_epoch_block`, the block its last epoch ran at (0 before its first
+epoch), read from chain storage at that block. An epoch has started at the block where `last_epoch_block` changes, so
+comparing it between blocks detects epoch starts exactly. A block or subnet that does not exist raises `PylonNotFound`.
+
 ## Retries
 
 The client automatically retries failed requests. Default behavior:

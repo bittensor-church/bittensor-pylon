@@ -7,6 +7,7 @@ from tests.pact.matchers import (
     certificate_response_matcher,
     commitment_response_matcher,
     commitments_response_matcher,
+    epoch_response_matcher,
     evm_associations_response_matcher,
     evm_empty_logs_response_matcher,
     evm_logs_response_matcher,
@@ -112,6 +113,11 @@ def get_prices_response_matcher() -> dict:
 @pytest.fixture
 def get_price_response_matcher() -> dict:
     return price_response_matcher()
+
+
+@pytest.fixture
+def get_epoch_response_matcher() -> dict:
+    return epoch_response_matcher()
 
 
 @pytest.fixture

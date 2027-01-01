@@ -11,6 +11,7 @@ from pylon_service.api._unstable.services import (
     CertificateService,
     CommitmentService,
     DrandService,
+    EpochService,
     EvmAssociationService,
     EvmService,
     NeuronService,
@@ -129,6 +130,12 @@ async def unstable_price_service_dep(
     return PriceService(bt_contact_router)
 
 
+async def unstable_epoch_service_dep(
+    bt_contact_router: BittensorContactRouter,
+) -> EpochService:
+    return EpochService(bt_contact_router)
+
+
 async def unstable_evm_association_service_dep(
     bt_contact_router: BittensorContactRouter,
 ) -> EvmAssociationService:
@@ -165,6 +172,7 @@ SERVICE_PROVIDERS = {
     "unstable_weight_service": Provide(unstable_weight_service_dep),
     "unstable_drand_service": Provide(unstable_drand_service_dep),
     "unstable_price_service": Provide(unstable_price_service_dep),
+    "unstable_epoch_service": Provide(unstable_epoch_service_dep),
     "unstable_evm_association_service": Provide(unstable_evm_association_service_dep),
     "v1_commitment_service": Provide(v1_commitment_service_dep),
     "v1_weight_service": Provide(v1_weight_service_dep),
