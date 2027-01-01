@@ -161,7 +161,9 @@ class SubnetPrice(BittensorModel):
 
 class SubnetEpoch(BittensorModel):
     """
-    Epoch state of a subnet at a block; a new epoch has started at the block where last_epoch_block changes.
+    Epoch state of a subnet at a block. last_epoch_block is the block of the last epoch attempt and the next automatic
+    epoch is due at last_epoch_block + tempo; it also moves without an epoch running when the tempo is changed or a slot
+    is skipped.
     """
 
     block: Block

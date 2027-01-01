@@ -437,9 +437,10 @@ for which the client is configured.
 
 `client.unstable.open_access.get_latest_epoch(netuid)` and `get_epoch(netuid, block_number)`, and
 `client.unstable.identity.get_latest_epoch()` and `get_epoch(block_number)`, return a `GetEpochResponse` with the
-`block`, the `netuid`, the subnet's `tempo` and `last_epoch_block`, the block its last epoch ran at (0 before its first
-epoch), read from chain storage at that block. An epoch has started at the block where `last_epoch_block` changes, so
-comparing it between blocks detects epoch starts exactly. A block or subnet that does not exist raises `PylonNotFound`.
+`block`, the `netuid`, the subnet's `tempo` and `last_epoch_block`, the block of its last epoch attempt, read from chain
+storage at that block. The next automatic epoch is due at `last_epoch_block + tempo`. `last_epoch_block` also moves
+without an epoch running when the subnet's tempo is changed or a slot is skipped. A block or subnet that does not exist
+raises `PylonNotFound`; a block from before the runtime that stores `LastEpochBlock` returns 501.
 
 ## Retries
 
