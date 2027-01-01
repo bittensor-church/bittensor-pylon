@@ -1,3 +1,13 @@
+## client-v2.6.0 (2027-01-01)
+
+### Feat
+
+- read LastEpochBlock and tempo at a block
+
+### Fix
+
+- report an unwritten LastEpochBlock as unavailable
+
 ## client-v2.5.0 (2026-11-24)
 
 ### Feat
